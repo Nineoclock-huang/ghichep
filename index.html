@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.trycloudflare.com https://*.lhr.life; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-+MMqrJNhVSMde4wMRDWBjVPpjNTGU0N2C8y/XTj9h9o=' 'sha256-78t4eEgrSrp1GVJgA2uaWijL7LElqMXtRl3e6p28AnM=' 'sha256-HKRzHhfC04xy6mfucS1/Wab/LsP/fTnMIUiRo99POjw=' 'sha256-Xs0WvvT9Iyf6apvRtRGs+hNCDoJy1mv2aUOiZ9o+KpA=' 'sha256-Y1GM7RGkxqCulC57yZU4Ly4tsa6YPZ50r6AdMpZjSKw=' 'sha256-ecjn1PBa+fro63Z/5Ht7GPMjDj5HfLdk8nUdQIZ8dmI=' 'sha256-xRRysBBXgkpjKkBs2quUQa1NE4zfMoMs5bog+GNfKZM='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Ghichep · 邀请入口</title>
 <style>
 *{box-sizing:border-box}
@@ -52,10 +52,21 @@ footer span:last-child{letter-spacing:.06em}
  footer{gap:4px;padding:17px 0 22px;font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){[data-state="pending"] .dot{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}}
+#shell{position:fixed;inset:0;background:var(--paper);display:flex;flex-direction:column;z-index:3}
+#bar{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #d5e1d7;background:#f1f5ef;min-height:34px;padding:5px clamp(12px,3vw,42px);font-size:12px}
+#back{color:#1e5d4e;text-decoration:underline;text-underline-offset:3px}
+#view{flex:1;width:100%;min-height:0;border:0}
+#connection{margin:0;color:#89421c}
+#pair{margin:21px 0 0}
+#code{font:600 clamp(22px,4vw,30px)/1.45 ui-monospace,monospace;letter-spacing:.15em;padding:9px 14px;background:#e0ebdf;border-radius:8px;display:inline-block}
+#pair p,#temporary{font-size:14px;line-height:1.6;color:var(--soft);margin:8px 0 0}
+#pair:not([hidden])+.notice{margin-top:10px}
+#temporary{color:var(--rust)}
+@media(max-width:440px){#enter{max-width:none;flex-basis:100%}#back{white-space:nowrap}#bar{font-size:11px}}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page" id="main">
  <header>
   <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor"><path d="M1 4Q10 4 16.5 9V34Q10 29 1 29ZM35 4Q26 4 19.5 9V34Q26 29 35 29Z"/></svg>Ghichep</div>
   <div class="pill"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v3"/></svg>仅限受邀访问</div>
@@ -64,14 +75,16 @@ footer span:last-child{letter-spacing:.06em}
   <section aria-labelledby="title">
    <div class="kicker">中文文学检索</div>
    <h1 id="title">欢迎来到 Ghichep</h1>
-   <p class="intro">首次访问时，请把下一页的 10 位配对码私下发给邀请人。收到批准后，用同一个浏览器继续。</p>
+   <p class="intro">首次访问时，点击下方按钮获取配对码。已经获批的浏览器可以直接进入。</p>
+   <p id="temporary" hidden>此浏览器无法保存设备凭据，关闭页面后需重新配对。</p>
+   <div id="pair" hidden><strong id="code" aria-label="配对码"></strong><p>请把这 10 位配对码私下发给邀请人，收到批准后在本页继续。</p></div>
    <div id="state" class="notice" data-state="pending" role="status" aria-live="polite"><span class="dot"></span><span id="message">正在检查主机连接…</span></div>
    <div class="actions">
-    <a class="go" id="enter" hidden rel="noreferrer noopener" referrerpolicy="no-referrer">进入 Ghichep <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    <button class="go" type="button" id="enter" hidden>验证并进入 Ghichep　→</button>
     <button type="button" id="retry" class="retry" disabled>重新检测</button>
    </div>
    <noscript>请在浏览器中启用 JavaScript，或向邀请人索取当前的直达链接。</noscript>
-   <details><summary>换了设备，或暂时连不上？</summary><p>每个浏览器需要单独批准。配对码 10 分钟内有效，请勿公开。主机关闭或分享停止时，邀请入口仍可打开，检索服务会暂时离线。</p><p>连接后，转发服务会处理访客请求。此页不接收配对码、搜索词或文件。</p></details>
+   <details><summary>换了设备，或暂时连不上？</summary><p>每个浏览器需要单独批准。配对码 10 分钟内有效，请勿公开。主机关闭或分享停止时，邀请入口仍可打开，检索服务会暂时离线。</p><p>连接后，转发服务会处理访客请求。配对码由主机生成，搜索词和文件分段只发往分享主机。GitHub 仓库不会保存这些内容。</p></details>
   </section>
   <svg class="art" aria-hidden="true" viewBox="0 0 520 464" preserveAspectRatio="xMidYMid slice" fill="none">
    <defs>
@@ -98,6 +111,10 @@ footer span:last-child{letter-spacing:.06em}
  </main>
  <footer><span>Ghichep · 私人书房</span><span>每台设备单独验证</span></footer>
 </div>
-<script src="./gate.js?v=2" defer></script>
+<section id="shell" aria-label="已授权的 Ghichep" hidden>
+ <div id="bar"><button id="back" type="button">返回邀请页</button><p id="connection" aria-live="polite" hidden></p><span>受邀访问</span></div>
+ <iframe id="view" title="Ghichep 检索与分级" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+</section>
+<script src="./gate.js?v=3" defer></script>
 </body>
 </html>
