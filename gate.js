@@ -9,6 +9,35 @@
   const encode=new TextEncoder();
   let route='',offset=0,device=null,checking=null,paired=false,busy=false,lastPage='/',channel=null,stars='[]',requestNumber=0;
   const active=new Map();
+  // Some embedded browsers give opaque frames a physical-pixel viewport.
+  // The parent sends only the visible frame size. The child stays sandboxed.
+  const viewportBridge=String.raw`(()=>{
+    const sheets=Array.from(document.querySelectorAll('style'),s=>[s,s.textContent]);
+    const correction=document.createElement('style');
+    document.head.appendChild(correction);
+    let previous='';
+    window.addEventListener('message',event=>{
+      if(event.origin!=='https://nineoclock-huang.github.io'||event.source!==window.parent||event.data?.kind!=='ghichep-size')return;
+      const {w,h}=event.data;
+      if(!Number.isInteger(w)||!Number.isInteger(h)||w<120||h<100||!innerWidth)return;
+      const ratio=innerWidth/w;
+      const adjust=ratio>1.2&&innerHeight>h*1.2&&Math.abs(innerHeight/h-ratio)<0.12;
+      const size=adjust?w+'x'+h+'x'+ratio:'';
+      if(size===previous)return;
+      previous=size;
+      for(const [s,css] of sheets){
+        s.textContent=adjust?css.replace(/((?:min|max)-width\s*:\s*)(\d+)px(?=\s*\))/gi,
+          (_,prefix,num)=>prefix+Math.round(Number(num)*ratio)+'px'):css;
+      }
+      correction.textContent=adjust?'html{width:'+w+'px!important;height:'+h+'px!important;overflow:hidden!important}body{box-sizing:border-box;width:100%!important;max-height:100%!important;min-height:0!important;overflow:auto!important}':'';
+    });
+  })()`;
+  function syncSize(){
+    if(paired&&!shell.hidden&&frame.clientWidth>0)
+      frame.contentWindow.postMessage({kind:'ghichep-size',w:frame.clientWidth,h:frame.clientHeight},'*');
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(syncSize).observe(frame);
+  window.addEventListener('resize',syncSize);
   try{stars=localStorage.getItem('ghichep-invited-stars')||'[]'}catch{}
   function show(kind, text, button=false){
     state.dataset.state=kind;
@@ -269,6 +298,7 @@
       }
     };
     frame.contentWindow.postMessage({kind:'ghichep-init',...current,stars},'*',[ports.port2]);
+    syncSize();
     connectionNotice('');
   });
   async function open(value='/',replace=false){
@@ -315,7 +345,8 @@
       for(const controller of active.values())controller.abort();
       active.clear();lastPage=value;paired=true;
       byId('main').hidden=true;shell.hidden=false;pair.hidden=true;code.textContent='';
-      change(lastPage,replace);connectionNotice('正在打开页面…');frame.srcdoc=page;
+      change(lastPage,replace);connectionNotice('正在打开页面…');
+      frame.srcdoc=page.replace('<script>',()=>'<script>'+viewportBridge+'</scr'+'ipt><script>');
     }catch(e){
       if(!shell.hidden)connectionNotice(e.message||'请重试。');
       else show('error',e.message||'连接中断，请重试。',true);
