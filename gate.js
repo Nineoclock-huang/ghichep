@@ -22,32 +22,36 @@
     connection.hidden=!text;
     connection.textContent=text;
   }
-  async function get(url, options={}, limit=11500){
+  async function get(url, options={}, limit=11500, consume){
     const ctl=new AbortController(), timeout=setTimeout(()=>ctl.abort(),limit);
     const abort=()=>ctl.abort();
     if(options.signal?.aborted)abort();
     options.signal?.addEventListener('abort',abort,{once:true});
     try{
-      return await fetch(url,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+      const result=await fetch(url,{cache:'no-store',...options,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+      return consume?await consume(result):result;
     }finally{
       clearTimeout(timeout);
       options.signal?.removeEventListener('abort',abort);
     }
   }
-  async function read(url) {
-    const response=await get(url);
-    if(!response.ok||!/^application\/json\b/i.test(response.headers.get('content-type')||''))throw Error('未读取到连接信息。');
-    return response.json();
+  async function read(url,asset=false) {
+    return get(url,asset?{cache:'force-cache'}:{},asset?18000:9500,async response=>{
+      if(!response.ok||!/^application\/json\b/i.test(response.headers.get('content-type')||''))throw Error('未读取到连接信息。');
+      return response.json();
+    });
   }
   async function probe(url){
     if(typeof url!=='string'||url.length>92||!target.test(url)||/\s/.test(url))throw Error('没有有效服务地址。');
-    const response=await get(url+'ready',{},13500);
-    if(!response.ok||response.headers.get('X-Ghichep-Ready')!=='1')throw Error('主机未就绪。');
-    const checked=await response.json();
+    const [response,checked]=await get(url+'ready',{},13500,async result=>{
+      if(!result.ok||result.headers.get('X-Ghichep-Ready')!=='1')throw Error('主机未就绪。');
+      return [result,await result.json()];
+    });
     if(checked.service!=='Ghichep'||checked.origin!==url||checked.version!==1)throw Error('主机核验失败。');
     const time=Date.parse(response.headers.get('Date')||'');
     if(Number.isFinite(time))offset=time-Date.now();
     route=url;
+    try{localStorage.setItem('ghichep-last-relay',url)}catch{}
     return route;
   }
   async function locate(){
@@ -59,10 +63,15 @@
           if(repo.id!==1515451424||repo.full_name!=='Nineoclock-huang/ghichep'||repo.private!==false)throw Error('项目不匹配。');
           if(repo.homepage)return await probe(repo.homepage);
         }catch{}
-        try{
-          const config=await read('./route.json?t='+Date.now());
-          if(config.version===1&&config.target)return await probe(config.target);
-        }catch{}
+        if(!attempt){
+          let cached;
+          try{cached=localStorage.getItem('ghichep-last-relay')}catch{}
+          if(cached&&cached!==route){try{return await probe(cached)}catch{}}
+          try{
+            const config=await read('./route.json?t='+Date.now());
+            if(config.version===1&&config.target!==cached&&config.target!==route)return await probe(config.target);
+          }catch{}
+        }
       }
       throw Error('暂时无法连接主机，请稍后重新检测。');
     })();
@@ -106,6 +115,34 @@
     return device;
   }
   const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const un64=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+  let wrapping, bundle, bundleVersion='';
+  async function deliveryKey(){
+    if(typeof DecompressionStream!=='function')return null;
+    if(!wrapping){
+      const keys=await crypto.subtle.generateKey({name:'RSA-OAEP',hash:'SHA-256',modulusLength:2048,
+        publicExponent:new Uint8Array([1,0,1])},false,['encrypt','decrypt']);
+      wrapping={key:keys.privateKey,offer:'view1.'+b64(await crypto.subtle.exportKey('spki',keys.publicKey))};
+    }
+    return wrapping;
+  }
+  async function unpack(ticket,wrap){
+    if(!wrap||!/^([a-f0-9]{64})$/.test(ticket.version)||!/^[a-f0-9]{64}$/.test(ticket.asset))throw Error('界面版本无效。');
+    if(!bundle||bundleVersion!==ticket.version){
+      bundle=await read('./views.json?v='+ticket.version.slice(0,16),true);
+      bundleVersion=ticket.version;
+    }
+    if(bundle.version!==1||!bundle.views?.[ticket.asset])throw Error('界面包未更新。');
+    const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},wrap.key,un64(ticket.wrapped));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    new Uint8Array(raw).fill(0);
+    const sealed=un64(bundle.views[ticket.asset]);
+    const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',sealed)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(id!==ticket.asset)throw Error('界面包校验失败。');
+    const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12),
+      additionalData:encode.encode('Ghichep invited view v1')},key,sealed.subarray(12));
+    return new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
   async function envelope(url,path,body){
     const keys=await getKey();
     const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -151,6 +188,7 @@
   }
   function leave(text){
     ++requestNumber;
+    wrapping=null;
     if(channel)channel.close();channel=null;
     for(const controller of active.values())controller.abort();
     active.clear();frame.srcdoc='';shell.hidden=true;byId('main').hidden=false;
@@ -211,7 +249,9 @@
     if(shell.hidden)show('pending','正在验证此浏览器…');
     else connectionNotice('正在打开页面…');
     try{
-      const response=await request(incoming.path);
+      const wrap=await deliveryKey().catch(()=>null);
+      let response=await request(incoming.path,wrap?.offer||null),bytes;
+      if(wrap&&response.status===403)response=await request(incoming.path);
       if(ticket!==requestNumber)return;
       if((response.headers.get('Content-Type')||'').startsWith('application/json')){
         const data=await response.json();
@@ -222,10 +262,15 @@
           show('on','配对码 10 分钟内有效。请勿公开。',true);
           return;
         }
-        throw Error(data.error||'访问未获批准。');
+        if(response.ok&&data.sealed===1){
+          try{bytes=await unpack(data,wrap)}
+          catch{bundle=null;response=await request(incoming.path)}
+        }else throw Error(data.error||'访问未获批准。');
       }
-      if(!response.ok||!(response.headers.get('Content-Type')||'').startsWith('text/html'))throw Error('没有读取到网页。');
-      const bytes=await response.arrayBuffer();
+      if(!bytes){
+        if(!response.ok||!(response.headers.get('Content-Type')||'').startsWith('text/html'))throw Error('没有读取到网页。');
+        bytes=await response.arrayBuffer();
+      }
       if(ticket!==requestNumber)return;
       const page=new TextDecoder().decode(bytes);
       const scripts=page.match(/<script>([\s\S]*?)<\/script>/g);
