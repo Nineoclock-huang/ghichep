@@ -154,23 +154,30 @@
   async function request(path, body=null, signal){
     if(!allowed.includes(path)&&path!=='/search')throw Error('未知页面。');
     const view=path!=='/search';
+    const wantsLive=!view&&/"stream"\s*:\s*true/.test(body)&&/"online"\s*:\s*true/.test(body);
+    const exporting=!view&&/"operation"\s*:\s*"reach_csv"/.test(body);
     for(let i=0;i<3;i++){
       if(signal?.aborted)throw new DOMException('停止','AbortError');
       const dest=route;
       try{
         const data=await envelope(dest,path,body);
-        const timeout=view?(body?20000:48000):35000;
+        const timeout=view?(body?20000:60000):exporting?180000:wantsLive?35000:75000;
         const response=await get(dest+'device',{method:'POST',body:data,headers:{'Content-Type':'text/plain;charset=UTF-8'},signal},timeout,
-          view?async r=>new Response(await r.arrayBuffer(),{status:r.status,headers:r.headers}):null);
+          wantsLive?null:async r=>{
+            if(r.headers.get('X-Ghichep-Ready')!=='1')throw Error('主机连接已更换。');
+            // Retry interrupted read-only requests before handing bytes to the embedded page.
+            const bytes=await r.arrayBuffer();
+            return new Response(bytes,{status:r.status,headers:r.headers});
+          });
         if(response.headers.get('X-Ghichep-Ready')!=='1')throw Error('主机连接已更换。');
         if(view)connectionNotice('正在验证页面…');
         else if(!busy&&active.size<=1)connectionNotice('');
         return response;
       }catch(e){
         if(signal?.aborted)throw e;
-        if(i===2)break;
+        if(i===2||exporting&&i===1)break;
         if(shell.hidden)show('pending','正在重新连接邀请人的主机…');
-        else connectionNotice('网络中断，正在重新连接…');
+        else connectionNotice('连接中断，正在重试第 '+(i+1)+' 次…');
         await delay([600,2400][i]);
         if(route===dest){try{await locate()}catch{}}
       }
@@ -206,7 +213,7 @@
     const ctl=new AbortController();active.set(id,ctl);
     let hint,reader;
     const notifySlow=()=>{
-      if(!busy&&channel===port&&active.get(id)===ctl)connectionNotice('主机正在检索，网络较慢时请稍候。');
+      if(!busy&&channel===port&&active.get(id)===ctl)connectionNotice('主机正在处理，网络较慢时请稍候。');
     };
     hint=setTimeout(notifySlow,7500);
     const readBlock=async()=>{
