@@ -153,21 +153,25 @@
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function request(path, body=null, signal){
     if(!allowed.includes(path)&&path!=='/search')throw Error('未知页面。');
-    for(let i=0;i<4;i++){
+    const view=path!=='/search';
+    for(let i=0;i<3;i++){
       if(signal?.aborted)throw new DOMException('停止','AbortError');
       const dest=route;
       try{
         const data=await envelope(dest,path,body);
-        const response=await get(dest+'device',{method:'POST',body:data,headers:{'Content-Type':'text/plain;charset=UTF-8'},signal},35000);
+        const timeout=view?(body?20000:48000):35000;
+        const response=await get(dest+'device',{method:'POST',body:data,headers:{'Content-Type':'text/plain;charset=UTF-8'},signal},timeout,
+          view?async r=>new Response(await r.arrayBuffer(),{status:r.status,headers:r.headers}):null);
         if(response.headers.get('X-Ghichep-Ready')!=='1')throw Error('主机连接已更换。');
-        connectionNotice('');
+        if(view)connectionNotice('正在验证页面…');
+        else if(!busy&&active.size<=1)connectionNotice('');
         return response;
       }catch(e){
         if(signal?.aborted)throw e;
-        if(i===3)break;
+        if(i===2)break;
         if(shell.hidden)show('pending','正在重新连接邀请人的主机…');
         else connectionNotice('网络中断，正在重新连接…');
-        await delay([600,2600,5500][i]);
+        await delay([600,2400][i]);
         if(route===dest){try{await locate()}catch{}}
       }
     }
@@ -200,6 +204,19 @@
     const id=m.id;
     if(!Number.isSafeInteger(id)||id<1||active.has(id)||typeof m.body!=='string'||m.body.length>55000)return;
     const ctl=new AbortController();active.set(id,ctl);
+    let hint,reader;
+    const notifySlow=()=>{
+      if(!busy&&channel===port&&active.get(id)===ctl)connectionNotice('主机正在检索，网络较慢时请稍候。');
+    };
+    hint=setTimeout(notifySlow,7500);
+    const readBlock=async()=>{
+      let guard;
+      try{
+        return await Promise.race([reader.read(),new Promise((_,reject)=>{
+          guard=setTimeout(()=>reject(Error('网络响应超时。')),35000);
+        })]);
+      }finally{clearTimeout(guard)}
+    };
     try{
       const response=await request('/search',m.body,ctl.signal);
       if(response.status===403){leave('授权已失效，请重新配对。');return}
@@ -207,9 +224,10 @@
       if(response.headers.get('Retry-After')==='5')headers['Retry-After']='5';
       port.postMessage({kind:'start',id,status:response.status,headers});
       if(response.body?.getReader){
-        const reader=response.body.getReader();
+        reader=response.body.getReader();
+        ctl.signal.addEventListener('abort',()=>{reader.cancel().catch(()=>{})},{once:true});
         while(true){
-          const block=await reader.read();
+          const block=await readBlock();
           if(block.done)break;
           if(ctl.signal.aborted){await reader.cancel();return}
           port.postMessage({kind:'data',id,body:block.value});
@@ -217,8 +235,13 @@
       }else port.postMessage({kind:'data',id,body:new Uint8Array(await response.arrayBuffer())});
       port.postMessage({kind:'done',id});
     }catch(e){
-      port.postMessage({kind:'error',id,error:'连接中断，请重试。'});
-    }finally{if(active.get(id)===ctl)active.delete(id)}
+      reader?.cancel().catch(()=>{});
+      port.postMessage({kind:'error',id,error:e.message==='网络响应超时。'?'网络响应超时，请重试。':'连接中断，请重试。'});
+    }finally{
+      clearTimeout(hint);
+      if(active.get(id)===ctl)active.delete(id);
+      if(channel===port&&!busy&&!active.size)connectionNotice('');
+    }
   }
   window.addEventListener('message',e=>{
     if(e.source!==frame.contentWindow||e.origin!=='null'||e.data?.kind!=='ghichep-frame'||!paired||channel)return;
@@ -247,7 +270,10 @@
     busy=true;
     const ticket=++requestNumber;
     if(shell.hidden)show('pending','正在验证此浏览器…');
-    else connectionNotice('正在打开页面…');
+    else{
+      connectionNotice('正在打开页面…');
+      for(const controller of active.values())controller.abort();
+    }
     try{
       const wrap=await deliveryKey().catch(()=>null);
       let response=await request(incoming.path,wrap?.offer||null),bytes;
