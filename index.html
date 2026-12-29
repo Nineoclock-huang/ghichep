@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="在 Ghichep 按书名、作者或标签跨站查找中文小说，浏览女性向书目、核对社区讨论，用模型判断正文强度。">
 <meta name="theme-color" content="#faf9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ETFxhFKA7bj9nQa9AFDnztPlsehO9oG1PvJuUHkR3Lg=' 'sha256-vv1yJEb66DWeFWiWrAGxZbwYRJBldYmwrgqPh3FHkDM=' 'sha256-2SD97hsX3MSuDaEKp8LfEDqRCCX1c9bHLp/NmxT2vk0=' 'sha256-mzqzLUZLhKVgqbHq/ynV/TRV8LrLmUW0jMvyuAjdh6Q=' 'sha256-DAePDe+UXplljjfaZs0YI+mGdGMqi9a1b+1PKibjPgU=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ms3ulRFFuZRtOjCftsYx5NOOA0bxOAyVcXTDvLFViR0=' 'sha256-vv1yJEb66DWeFWiWrAGxZbwYRJBldYmwrgqPh3FHkDM=' 'sha256-2SD97hsX3MSuDaEKp8LfEDqRCCX1c9bHLp/NmxT2vk0=' 'sha256-mzqzLUZLhKVgqbHq/ynV/TRV8LrLmUW0jMvyuAjdh6Q=' 'sha256-DAePDe+UXplljjfaZs0YI+mGdGMqi9a1b+1PKibjPgU=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23134e41'/%3E%3Cpath fill='%23fdf2d3' d='M6 10Q14 10 19 15V32Q14 27 6 27M34 10Q26 10 21 15V32Q26 27 34 27'/%3E%3Ccircle cx='20' cy='8' r='3' fill='%23f28c53'/%3E%3C/svg%3E">
 <title>Ghichep · 中文小说检索</title>
 <style>:root{--green:#164e41;--text:#173f37;--ink:#193e35;--muted:#63736a;--paper:#faf9f4;--line:#e5e6dc;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;--nav:80px;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -23,6 +23,7 @@ svg{flex:none;display:block}
 .defs{position:absolute;pointer-events:none}
 .shell{width:min(1200px,89.5%);margin-inline:auto}
 #bar{border-bottom:1px solid var(--line);background:#fffefa}
+#editionNote{flex:none;padding:8px max(14px,env(safe-area-inset-left));text-align:center;line-height:1.55;font-size:13px;color:#694319;background:#fff3d9;border-bottom:1px solid #eadbbd}
 .barRow,.brand,nav,.save,.intro,.kicker,.searchBox,.kind,.go,.under,.chips,.online,.sectionTitle,.tile,#connect,footer,#notice{display:flex;align-items:center}
 .barRow{height:calc(var(--nav) - 1px);gap:clamp(25px,6vw,95px)}
 .brand{font:700 32px/1.1 Georgia,Times,serif;letter-spacing:-1.3px;color:var(--green);gap:10px}
@@ -232,11 +233,12 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <a href="#" class="active">发现</a>
 <a href="#/#search">综合检索</a>
 <a href="#/women">女性向</a>
-<a href="#/model#v33.1">正文分级</a>
+<a id="gradePage" href="#/model">正文分级</a>
 <a href="#/access#article">直连明细</a>
 </nav>
 <a href="#/#saved" class="save"><svg class="stroke"><use href="#bookmark"/></svg>我的收藏</a>
 </div></header>
+<div id="editionNote" role="status" hidden></div>
 <main class="shell" id="landing">
 <section class="hero" aria-labelledby="title">
 <svg class="scenery" viewBox="0 0 1200 402" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -311,9 +313,9 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <a href="#/#community" class="tile t3">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><path d="M12 8h38q7 0 7 7v23q0 8-8 8H28L14 56l2-10h-4q-7 0-7-8V16q0-8 7-8" fill="#487f93"/><path d="M16 20h29m-29 9h19" stroke="#faf4d6" stroke-width="3" stroke-linecap="round"/><path d="M40 31h29q9 0 9 9v11q0 7-8 7h-4l2 9-13-9H40q-8 0-8-8V39q0-8 8-8" fill="#f6d28a" stroke="#cc8f50"/><path d="M43 44h1m10 0h1m10 0h1" stroke="#995022" stroke-width="4" stroke-linecap="round"/></svg>
 <div><h3>社区核查</h3><p>对照作品与楼层回复</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
-<a href="#/model#v33.1" class="tile t4">
+<a href="#/model" id="gradeTile" class="tile t4">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><g transform="rotate(7 38 32)"><rect x="10" y="9" width="42" height="53" rx="4" fill="#bf8152"/><rect x="17" y="4" width="44" height="54" rx="3" fill="#fff8e4" stroke="#ae7b41" stroke-width="1.5"/><path d="M25 16h27m-27 7h22m-22 7h25m-25 7h26m-26 7h15" stroke="#ac8452" stroke-width="2.4" stroke-linecap="round"/></g><path d="m58 48 15 16" stroke="#21524b" stroke-width="8" stroke-linecap="round"/><circle cx="51" cy="40" r="15" fill="#e3f0d7" fill-opacity=".73" stroke="#32685c" stroke-width="4"/><path d="m44 40 5 5 9-10" fill="none" stroke="#c56736" stroke-width="3" stroke-linecap="round"/></svg>
-<div><h3>正文分级</h3><p>用 Ghichep v33.1 判读片段</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
+<div><h3>正文分级</h3><p id="gradeCaption">用 Ghichep 判读片段</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
 </div>
 </section>
 <footer><div>分级仅供检索参考。未成年人请勿访问成人向内容。</div><button id="about">使用与隐私说明</button></footer>
@@ -341,7 +343,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <noscript>请启用 JavaScript 后再使用 Ghichep。</noscript>
 <script>(()=>{
 'use strict'
-const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='5587d476148852b71923d8190f1b3991ccb5515942548488954c4ebde9389d5c', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://28056e619e71b9.app.lhr.life/'
+const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='5587d476148852b71923d8190f1b3991ccb5515942548488954c4ebde9389d5c', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://68ef7930ae055e.app.lhr.life/'
 const directory='https://api.github.com/repos/Nineoclock-huang/ghichep'
 const provider=/^https:\/\/[a-z0-9-]{8,56}\.(?:app\.)?lhr\.life\/$/
 const $=id=>document.getElementById(id), encoder=new TextEncoder(), frame=$('view')
@@ -447,11 +449,20 @@ async function verify(url){
  return {url,data,secret,at:Date.now()}
 }
 function useService(choice){
+ const changed=route&&route.data.asset!==choice.data.asset
+ if(changed){assets=null;memo.clear()}
  route=choice
  save('ghichep-endpoint-v2',route.url)
  if([revision,prior].includes(choice.data.asset))save('ghichep-ui-version',choice.data.asset)
  const s=choice.data.stats
- setState('ok',Number(s.books).toLocaleString('zh-CN')+' 条书目 · '+s.sources+' 个来源')
+ const legacy=choice.data.asset===prior||s.model==='v32'
+ const name=legacy?'v32':/^v\d{1,3}(?:\.\d{1,3})?$/.test(s.model||'')?s.model:''
+ const note=$('editionNote')
+ note.textContent=legacy?'当前连接 v32。ABO 仅支持旧书目检索，直连标记是历史记录，正文可能已下架或受限。':changed&&screen?'书库已更新，请刷新以加载新版功能。':''
+ note.hidden=!note.textContent
+ $('gradePage').href=$('gradeTile').href='#/model'+(name?'#'+name:'')
+ $('gradeCaption').textContent='用 Ghichep'+(name?' '+name:'')+' 判读片段'
+ setState('ok',Number(s.books).toLocaleString('zh-CN')+' 条书目 · '+s.sources+' 个来源'+(name?' · '+name:''))
  return choice
 }
 async function discover(){
