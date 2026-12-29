@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="在 Ghichep 按书名、作者或标签跨站查找中文小说，浏览女性向书目、核对社区讨论，用模型判断正文强度。">
 <meta name="theme-color" content="#faf9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-zwptwh5Vyn3wYVsSjbS/i+2vkfeTkd5mW55umsedtbE=' 'sha256-eScrSkP0N6pK1FT9hqla6xGTGLyB/YTmObGWKs8YJeg=' 'sha256-t9hEnugMBDVGQ1+9CmScB3p5gNiKPyt80MdYxe+7yzg=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-QJ0oL09otNenvAGEVva9C5Cm5iPTEkyOLA1ecowT34E=' 'sha256-eScrSkP0N6pK1FT9hqla6xGTGLyB/YTmObGWKs8YJeg=' 'sha256-t9hEnugMBDVGQ1+9CmScB3p5gNiKPyt80MdYxe+7yzg=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23134e41'/%3E%3Cpath fill='%23fdf2d3' d='M6 10Q14 10 19 15V32Q14 27 6 27M34 10Q26 10 21 15V32Q26 27 34 27'/%3E%3Ccircle cx='20' cy='8' r='3' fill='%23f28c53'/%3E%3C/svg%3E">
 <title>Ghichep · 中文小说检索</title>
 <style>:root{--green:#164e41;--text:#173f37;--ink:#193e35;--muted:#63736a;--paper:#faf9f4;--line:#e5e6dc;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;--nav:80px;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -341,7 +341,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <noscript>请启用 JavaScript 后再使用 Ghichep。</noscript>
 <script>(()=>{
 'use strict'
-const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='f236e8c44e0180e6095ff7914e8777b7678f40cd4fc5228913f1be352ce206b3', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://b7e81885ef98ec.app.lhr.life/'
+const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='f236e8c44e0180e6095ff7914e8777b7678f40cd4fc5228913f1be352ce206b3', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://ed9a478b3062da.app.lhr.life/'
 const directory='https://api.github.com/repos/Nineoclock-huang/ghichep'
 const provider=/^https:\/\/[a-z0-9-]{8,56}\.(?:app\.)?lhr\.life\/$/
 const $=id=>document.getElementById(id), encoder=new TextEncoder(), frame=$('view')
@@ -361,6 +361,13 @@ const bad=()=>{throw Error('unverified')}
 let route=null, discovering=null, wrapping=null, assets=null, sealed=null, fetching='',directoryBusy=false
 let screen='',currentQuery=null,channel=null,serial=0,stars=load('ghichep-stars',load('ghichep-invited-stars','[]'))
 let onMount=0,queued=false,pendingNotice=0
+let suggestion=''
+function acceptAddress(fragment){
+ const m=/^#via=([a-z0-9-]{8,56}\.(?:app\.)?lhr\.life)$/.exec(fragment)
+ if(!m)return false
+ suggestion='https://'+m[1]+'/'
+ return true
+}
 const memo=new Map()
 function activity(){
  if(!tasks.size){
@@ -458,7 +465,8 @@ async function discover(){
    if(!seen.has(url))seen.set(url,verify(url))
    return seen.get(url)
   }
-  const addresses=[...new Set([last,backup].filter(x=>provider.test(x)))]
+  const addresses=[...new Set([suggestion,last,backup].filter(x=>provider.test(x)))]
+  suggestion=''
   const known=Promise.any(addresses.map(tryOne))
   const fallback=new Promise((resolve,reject)=>{
    let fired=false
@@ -767,9 +775,19 @@ $('connect').onclick=confirmConnection
 $('again').onclick=confirmConnection
 $('useAddress').onclick=()=>retry(true)
 $('autoRetry').onclick=()=>retry(false)
-window.addEventListener('popstate',()=>show(target(),true,null,true))
+window.addEventListener('popstate',()=>{
+ if(acceptAddress(location.hash)){
+  history.replaceState(null,'',location.pathname)
+  if($('rescue').open)$('rescue').close()
+  const reconnect=()=>discover().catch(()=>{})
+  if(discovering)discovering.then(reconnect,reconnect)
+  else reconnect()
+ }
+ show(target(),true,null,true)
+})
 window.addEventListener('online',()=>{if(!route)discover().catch(()=>{})})
 window.addEventListener('pageshow',event=>{if(event.persisted){route=null;discover().catch(()=>{})}})
+if(acceptAddress(location.hash))history.replaceState(null,'',location.pathname)
 if(gzip)prefetch(load('ghichep-ui-version',prior))
 discover().catch(()=>{})
 if(target())show(target(),true)
