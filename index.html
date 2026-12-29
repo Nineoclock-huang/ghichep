@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="在 Ghichep 按书名、作者或标签跨站查找中文小说，浏览女性向书目、核对社区讨论，用模型判断正文强度。">
 <meta name="theme-color" content="#faf9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-lVkkGAHPxZ3wHPcvwRlBj7SQc0SnpQtdom6ig2PDLgU=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-UKSVaWXnuJ77XjZoRqtl8KDXTWzrDiNQGM7ISuCji4c=' 'sha256-eScrSkP0N6pK1FT9hqla6xGTGLyB/YTmObGWKs8YJeg=' 'sha256-t9hEnugMBDVGQ1+9CmScB3p5gNiKPyt80MdYxe+7yzg=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23134e41'/%3E%3Cpath fill='%23fdf2d3' d='M6 10Q14 10 19 15V32Q14 27 6 27M34 10Q26 10 21 15V32Q26 27 34 27'/%3E%3Ccircle cx='20' cy='8' r='3' fill='%23f28c53'/%3E%3C/svg%3E">
 <title>Ghichep · 中文小说检索</title>
 <style>:root{--green:#164e41;--text:#173f37;--ink:#193e35;--muted:#63736a;--paper:#faf9f4;--line:#e5e6dc;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;--nav:80px;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -59,6 +59,7 @@ select{appearance:none;border:none;background:transparent;padding:0 38px 0 17px;
 .chips button{border:1px solid #dbdfd1;border-radius:100px;background:#fffdf5aa;padding:4px 12px;color:#3c5c4f;white-space:nowrap}
 .chips button:hover,.chips button:focus-visible{border-color:#799987;background:white}
 .online{gap:7px;cursor:pointer;position:relative;white-space:nowrap;color:#2c5547}
+@media(min-width:761px){.online{border-radius:18px;padding:5px 9px;background:#fbf7e8e8;color:#244e3e}}
 .online input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
 .switch{display:block;width:29px;height:17px;border-radius:11px;background:#b8c3b6;transition:.18s}
 .switch:before{content:"";background:white;width:13px;height:13px;display:block;margin:2px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:.18s}
@@ -95,6 +96,9 @@ dialog p{margin-top:15px;color:#43594e;font-size:15px}
 body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .reading #bar{flex:none}
 #work{position:relative;min-height:0;flex:1;display:flex;flex-direction:column}
+#indicator{position:absolute;inset:0 0 auto;height:3px;z-index:5;background:linear-gradient(90deg,transparent 0,#458173 20%,#d3915c 37%,transparent 55%) no-repeat;background-size:170% 100%;animation:loading 1.6s ease-in-out infinite;pointer-events:none}
+#indicator span{position:absolute;top:10px;right:14px;border:1px solid #d4e4db;font-size:13px;background:#fcfdf9f5;color:#214d40;padding:4px 13px;border-radius:25px;box-shadow:0 2px 5px #283d3222}
+@keyframes loading{from{background-position:145% 0}to{background-position:-120% 0}}
 #view{display:block;flex:1;width:100%;min-height:0;border:none;background:#fbfaf6}
 #notice{gap:18px;justify-content:center;flex-wrap:wrap;padding:16vh 18px 16px;text-align:center;color:#3f5f56}
 #notice:before{content:"";width:16px;height:16px;border:2px solid #aabcb3;border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite}
@@ -232,7 +236,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <defs>
  <linearGradient id="paper" x2=".15" y2="1"><stop stop-color="#f7edda"/><stop offset=".55" stop-color="#fbeed3"/><stop offset="1" stop-color="#efeace"/></linearGradient>
  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#f2e9cd"/><stop offset="1" stop-color="#bbd3bc"/></linearGradient>
- <linearGradient id="veil"><stop offset="0" stop-color="#f7f1e2"/><stop offset=".33" stop-color="#f7f1e2" stop-opacity=".98"/><stop offset=".54" stop-color="#f7f1e2" stop-opacity=".83"/><stop offset=".7" stop-color="#f7f1e2" stop-opacity="0"/></linearGradient>
+ <linearGradient id="veil"><stop offset="0" stop-color="#f7f1e2"/><stop offset=".48" stop-color="#f7f1e2"/><stop offset=".58" stop-color="#f7f1e2" stop-opacity=".87"/><stop offset=".715" stop-color="#f7f1e2" stop-opacity="0"/></linearGradient>
  <linearGradient id="ridge" x2=".3" y2="1"><stop stop-color="#467c71"/><stop offset="1" stop-color="#9cbb9f"/></linearGradient>
  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#e67a4d"/><stop offset="1" stop-color="#f5bc7b"/></linearGradient>
  <pattern id="ripple" patternUnits="userSpaceOnUse" width="126" height="26"><path stroke="#fffce3" stroke-width="1" d="M0 5h44m5 0h22m8 4h27M15 20h7m4 0h48m12 4h40"/></pattern>
@@ -293,13 +297,13 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <div class="tiles">
 <a href="#/women" class="tile t1">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><g transform="rotate(-12 41 36)"><rect x="12" y="8" width="45" height="54" rx="5" fill="#864432"/><rect x="14" y="7" width="44" height="52" rx="4" fill="#fff7df" stroke="#974a35"/><path d="M20 53h38m-38 3h38" stroke="#dfbca2"/><path d="M12 55V10q0-5 5-5h40v45H18q-6 0-6 5" fill="#cd6e4a"/><path d="M20 5v45" stroke="#9a4836" stroke-width="1.4"/><rect x="39" y="10" width="11" height="25" rx="1" fill="#fcf2d6"/><path d="M44 14v12" stroke="#ae5339" stroke-width="2"/><path d="M27 53v15l5-4 5 4V53" fill="#b55036"/></g><path d="M47 65Q65 43 67 14" fill="none" stroke="#456954" stroke-width="2"/><path d="M61 45q3-15-8-19 0 13 8 19m0-6q15-5 17-16-14 3-17 16M53 56Q52 41 40 39q2 12 13 17m0 2q18 2 23-11-15 0-23 11M65 29q-6-14 7-21 1 11-7 21" fill="#65916e"/></svg>
-<div><h3>女性向细分</h3><p>按题材、关系与偏好找书</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
+<div><h3>女性向细分</h3><p>按题材与人物关系找书</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
 <a href="#/#grades" class="tile t2">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><path d="m7 44 43-10 27 8v11L34 66 7 57" fill="#226554"/><path d="m10 47 24 7v9l-24-8" fill="#f8eed0"/><path d="m7 44 43-11 27 9-43 13" fill="#5f9a80"/><path d="m13 31 46-10 15 7v10L30 49l-17-7" fill="#ae5837"/><path d="m15 33 15 6v8l-15-6" fill="#fce8bb"/><path d="m13 31 43-11 18 8-44 12" fill="#dd9263"/><path d="m9 17 39-10 27 8v10L33 37 9 29" fill="#1a534c"/><path d="m10 19 23 8v8l-23-7" fill="#fff6dd"/><path d="m9 17 43-11 24 9-43 12" fill="#3d806f"/><path d="m20 14 22 10v18l4-6 5 4V21L30 12Z" fill="#f3c16f"/><path d="m38 28 19-6m-14 20 24-7M44 56l21-6" stroke="#fff" opacity=".7"/></svg>
-<div><h3>分级找书</h3><p>按内容强度与分级依据筛选</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
+<div><h3>分级找书</h3><p>按内容强度与依据筛选</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
 <a href="#/#community" class="tile t3">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><path d="M12 8h38q7 0 7 7v23q0 8-8 8H28L14 56l2-10h-4q-7 0-7-8V16q0-8 7-8" fill="#487f93"/><path d="M16 20h29m-29 9h19" stroke="#faf4d6" stroke-width="3" stroke-linecap="round"/><path d="M40 31h29q9 0 9 9v11q0 7-8 7h-4l2 9-13-9H40q-8 0-8-8V39q0-8 8-8" fill="#f6d28a" stroke="#cc8f50"/><path d="M43 44h1m10 0h1m10 0h1" stroke="#995022" stroke-width="4" stroke-linecap="round"/></svg>
-<div><h3>社区核查</h3><p>对照作品、原帖与楼层回复</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
+<div><h3>社区核查</h3><p>对照作品与楼层回复</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
 <a href="#/model#v32" class="tile t4">
 <svg class="ill" viewBox="0 0 84 72" aria-hidden="true"><g transform="rotate(7 38 32)"><rect x="10" y="9" width="42" height="53" rx="4" fill="#bf8152"/><rect x="17" y="4" width="44" height="54" rx="3" fill="#fff8e4" stroke="#ae7b41" stroke-width="1.5"/><path d="M25 16h27m-27 7h22m-22 7h25m-25 7h26m-26 7h15" stroke="#ac8452" stroke-width="2.4" stroke-linecap="round"/></g><path d="m58 48 15 16" stroke="#21524b" stroke-width="8" stroke-linecap="round"/><circle cx="51" cy="40" r="15" fill="#e3f0d7" fill-opacity=".73" stroke="#32685c" stroke-width="4"/><path d="m44 40 5 5 9-10" fill="none" stroke="#c56736" stroke-width="3" stroke-linecap="round"/></svg>
 <div><h3>正文分级</h3><p>用 Ghichep v32 判读片段</p></div><svg class="arrow"><use href="#arrow"/></svg></a>
@@ -308,6 +312,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <footer><div>分级仅供检索参考。未成年人请勿访问成人向内容。</div><button id="about">使用与隐私说明</button></footer>
 </main>
 <div id="work" hidden>
+<div id="indicator" hidden aria-live="polite"><span>正在查询…</span></div>
 <div id="notice" role="status" hidden><span id="message"></span><button id="again" hidden>重新连接</button></div>
 <iframe id="view" title="Ghichep 功能页" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" referrerpolicy="no-referrer" hidden></iframe>
 </div>
@@ -319,7 +324,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <noscript>请启用 JavaScript 后再使用 Ghichep。</noscript>
 <script>(()=>{
 'use strict'
-const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://1b51e342aa6225.app.lhr.life/'
+const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='f236e8c44e0180e6095ff7914e8777b7678f40cd4fc5228913f1be352ce206b3', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://ddaf5bc8143622.app.lhr.life/'
 const directory='https://api.github.com/repos/Nineoclock-huang/ghichep'
 const provider=/^https:\/\/[a-z0-9-]{8,56}\.(?:app\.)?lhr\.life\/$/
 const $=id=>document.getElementById(id), encoder=new TextEncoder(), frame=$('view')
@@ -336,9 +341,29 @@ const inflate=body=>body.pipeThrough(new DecompressionStream('gzip'))
 const options={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'}
 const postBody=body=>({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body})
 const bad=()=>{throw Error('unverified')}
-let route=null, discovering=null, pairKeys=null, assets=null, sealed=null
+let route=null, discovering=null, wrapping=null, assets=null, sealed=null, fetching=''
 let screen='',currentQuery=null,channel=null,serial=0,stars=load('ghichep-stars',load('ghichep-invited-stars','[]'))
-let onMount=0,queued=false
+let onMount=0,queued=false,pendingNotice=0
+const memo=new Map()
+function activity(){
+ if(!tasks.size){
+  clearTimeout(pendingNotice);pendingNotice=0
+  $('indicator').hidden=true
+  $('indicator').firstElementChild.textContent='正在查询…'
+ }else if(!pendingNotice){
+  pendingNotice=setTimeout(()=>{if(tasks.size)$('indicator').hidden=false},1000)
+ }
+}
+function memoAllowed(obj){
+ return (obj.mode===19&&obj.operation==='women_tags'&&!obj.filters?.q)||
+  (obj.mode===15&&typeof obj.operation==='string'&&obj.operation.endsWith('_status')&&!obj.q)
+}
+function memoPut(key,body,headers){
+ if(body.byteLength>400000)return
+ for(const [k,item] of memo)if(item.until<Date.now())memo.delete(k)
+ if(memo.size>=10)memo.delete(memo.keys().next().value)
+ memo.set(key,{body:body.slice(0),headers,until:Date.now()+120000})
+}
 function setState(state,content){
  $('connect').dataset.state=state
  $('status').textContent=content
@@ -368,12 +393,12 @@ async function locate(){
 }
 async function keys(){
  if(!gzip)return {offer:''}
- if(!pairKeys)pairKeys=(async()=>{
+ if(!wrapping)wrapping=(async()=>{
   const alg={name:'RSA-OAEP',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])}
   const pair=await crypto.subtle.generateKey(alg,false,['decrypt'])
   return {secret:pair.privateKey,offer:base64(await crypto.subtle.exportKey('spki',pair.publicKey))}
  })().catch(()=>({offer:''}))
- return pairKeys
+ return wrapping
 }
 async function verify(url){
  if(typeof url!=='string'||!provider.test(url)||url.length>92||/\s/.test(url))bad()
@@ -401,15 +426,32 @@ async function discover(){
   }
   let choice
   try{
-   const candidates=[locate().then(tryOne),tryOne(backup)]
-   if(last&&last!==backup)candidates.push(tryOne(last))
-   choice=await Promise.any(candidates)
+   const previous=last&&provider.test(last)?last:''
+   if(previous){
+    const known=tryOne(previous)
+    const another=new Promise((resolve,reject)=>{
+     let fired=false
+     function fallback(){if(fired)return;fired=true;locate().then(tryOne).then(resolve,reject)}
+     const timer=setTimeout(fallback,5000)
+     known.then(value=>{clearTimeout(timer);resolve(value)},()=>{clearTimeout(timer);fallback()})
+    })
+    choice=await Promise.any([known,another])
+   }else{
+    const primary=locate().then(tryOne)
+    const alternate=new Promise((resolve,reject)=>{
+     const fallback=()=>tryOne(backup).then(resolve,reject)
+     const timer=setTimeout(fallback,5000)
+     primary.then(value=>{clearTimeout(timer);resolve(value)},()=>{clearTimeout(timer);fallback()})
+    })
+    choice=await Promise.any([primary,alternate])
+   }
   }catch{
    const next=await locate()
    choice=await verify(next)
   }
   route=choice
   save('ghichep-endpoint-v2',route.url)
+  if([revision,prior].includes(choice.data.asset))save('ghichep-ui-version',choice.data.asset)
   const s=choice.data.stats
   setState('ok',Number(s.books).toLocaleString('zh-CN')+' 条书目 · '+s.sources+' 个来源')
   return choice
@@ -424,20 +466,22 @@ async function discover(){
 function connect(){
  return route&&Date.now()-route.at<110000?Promise.resolve(route):discover()
 }
-function prefetch(){
- if(!gzip)return
- if(!sealed)sealed=timed('./interface.bin?v='+revision,{cache:'force-cache'},22000,r=>r.arrayBuffer()).then(async value=>{
-   if(await digest(value)!==revision)bad()
+function prefetch(asset){
+ if(!gzip||![revision,prior].includes(asset))return
+ if(fetching!==asset){fetching=asset;sealed=null}
+ const name=asset===prior?'interface.bin':'interface-v2.bin'
+ if(!sealed)sealed=timed('./'+name+'?v='+asset,{cache:'force-cache'},22000,r=>r.arrayBuffer()).then(async value=>{
+   if(await digest(value)!==asset)bad()
    return new Uint8Array(value)
- }).catch(()=>{sealed=null;return null})
+ }).catch(()=>{if(fetching===asset)sealed=null;return null})
  return sealed
 }
 async function unpack(session){
- if(!gzip||!session.secret||!session.data.wrapped||session.data.asset!==revision)bad()
+ if(!gzip||!session.secret||!session.data.wrapped||![revision,prior].includes(session.data.asset))bad()
  const wrapped=decode(session.data.wrapped)
  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},session.secret,wrapped)
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const buf=await prefetch()
+ const buf=await prefetch(session.data.asset)
  if(!buf)bad()
  const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12),additionalData:encode('Ghichep public interface 1')},key,buf.subarray(12))
  const parsed=await new Response(inflate(new Response(compressed).body)).json()
@@ -448,11 +492,12 @@ async function getPage(path){
  let html=assets?.[path]
  if(!html){
   const service=await connect()
-  if(service.data.asset!==revision)throw Error('version')
+  if(![revision,prior].includes(service.data.asset))throw Error('version')
   try{assets=await unpack(service);html=assets[path]}catch{
    html=await timed(service.url+'view'+(gzip?'?packed=1':''),postBody(JSON.stringify({path})),32000,r=>plain(r).text())
   }
  }
+ if(path==='/model')html=html.replace(/正文只用于当次判断。[^<]+(?=<\/p>)/g,'正文经 localhost.run 转发至 Ghichep 主机，仅供本次判断，不会写入书库或用于训练。')
  const match=html.match(/<script[>]([\s\S]*?)<\/script>/g)
  if(match?.length!==1)bad()
  const content=match[0].slice(8,-9)
@@ -498,6 +543,7 @@ function clearFrame(){
  channel=null
  for(const ctl of tasks.values())ctl.abort()
  tasks.clear()
+ activity()
  frame.hidden=true
  frame.removeAttribute('srcdoc')
 }
@@ -520,10 +566,19 @@ async function search(m,port){
  }
  const ctl=new AbortController()
  tasks.set(id,ctl)
+ activity()
  let started=false
  const live=()=>!ctl.signal.aborted&&channel===port
  try{
   const obj=JSON.parse(m.body)
+  const reusable=memoAllowed(obj)
+  if(reusable){
+   const result=memo.get(m.body)
+   if(result&&result.until>Date.now()){
+    port.postMessage({kind:'plain',id,status:200,headers:result.headers,body:new Uint8Array(result.body)})
+    return
+   }
+  }
   const long=obj.operation==='reach_csv'
   for(let attempt=0;attempt<2;attempt++){
    if(!live())return
@@ -534,16 +589,27 @@ async function search(m,port){
     service=await connect()
     if(!live())return
     watch=setTimeout(abort,long?180000:(obj.online?80000:47000))
-    const res=await fetch(service.url+'search'+(gzip?'?packed=1':''),{...options,...postBody(m.body),signal:one.signal})
+    let request=m.body
+    if(obj.mode===19){
+     const wire={...obj}
+     if(wire.operation==='women_tags'&&wire.filters){
+      wire.filters={...wire.filters,limit:Math.min(6,wire.filters.limit||6)}
+     }
+     if(service.data.asset===prior)delete wire.browserHint
+     request=JSON.stringify(wire)
+    }
+    const res=await fetch(service.url+'search'+(gzip?'?packed=1':''),{...options,...postBody(request),signal:one.signal})
     const response=plain(res)
     const status=res.status
     const headers={'Content-Type':res.headers.get('Content-Type')||'application/json'}
     if(status===429)headers['Retry-After']='5'
     if(!live())return
-    if(obj.online===true&&obj.stream===true&&res.ok&&response.body?.getReader){
+    if((long||obj.online===true&&obj.stream===true)&&res.ok&&response.body?.getReader){
      const reader=response.body.getReader()
-     let first=true
+     let first=true,received=0
      while(live()){
+      clearTimeout(watch)
+      watch=setTimeout(abort,60000)
       const block=await reader.read()
       if(!live())return
       if(first){
@@ -551,12 +617,17 @@ async function search(m,port){
        port.postMessage({kind:'start',id,status,headers});started=true;first=false
       }
       if(block.done)break
+      if(long){
+       received+=block.value.byteLength
+       $('indicator').firstElementChild.textContent='正在导出 · '+Math.ceil(received/1024).toLocaleString('zh-CN')+' KB'
+      }
       port.postMessage({kind:'data',id,body:block.value})
      }
      port.postMessage({kind:'done',id})
     }else{
      const buf=await response.arrayBuffer()
      if(!live())return
+     if(status===200&&reusable)memoPut(m.body,buf,headers)
      port.postMessage({kind:'plain',id,status,headers,body:new Uint8Array(buf)},[buf])
     }
     return
@@ -571,7 +642,7 @@ async function search(m,port){
   }
  }catch(e){
   if(live())port.postMessage({kind:'error',id,error:'连接暂时中断，请重试。'})
- }finally{if(tasks.get(id)===ctl)tasks.delete(id)}
+ }finally{if(tasks.get(id)===ctl)tasks.delete(id);activity()}
 }
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.origin!=='null'||e.data?.kind!=='ghichep-frame'||channel||!queued)return
@@ -657,7 +728,7 @@ $('again').onclick=confirmConnection
 window.addEventListener('popstate',()=>show(target(),true,null,true))
 window.addEventListener('online',()=>{if(!route)discover().catch(()=>{})})
 window.addEventListener('pageshow',event=>{if(event.persisted){route=null;discover().catch(()=>{})}})
-if(gzip)prefetch()
+if(gzip)prefetch(load('ghichep-ui-version',prior))
 discover().catch(()=>{})
 if(target())show(target(),true)
 })()
