@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="在 Ghichep 按书名、作者或标签跨站查找中文小说，浏览女性向书目、核对社区讨论，用模型判断正文强度。">
 <meta name="theme-color" content="#faf9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-UKSVaWXnuJ77XjZoRqtl8KDXTWzrDiNQGM7ISuCji4c=' 'sha256-eScrSkP0N6pK1FT9hqla6xGTGLyB/YTmObGWKs8YJeg=' 'sha256-t9hEnugMBDVGQ1+9CmScB3p5gNiKPyt80MdYxe+7yzg=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-zwptwh5Vyn3wYVsSjbS/i+2vkfeTkd5mW55umsedtbE=' 'sha256-eScrSkP0N6pK1FT9hqla6xGTGLyB/YTmObGWKs8YJeg=' 'sha256-t9hEnugMBDVGQ1+9CmScB3p5gNiKPyt80MdYxe+7yzg=' 'sha256-QdYe5oLQX1EFIbR5a7DdbpJNJglGx7lwYRhQ7LBV8Yk=' 'sha256-b0gMa4C+WZ8mUK17xeyiUjgUOO+QfRi8e7uJmFYHoas=' 'sha256-RJ7z4SkLSXD3ot5S2MalEYAIsZMtInlw68YQtl75ih0=' 'sha256-LJg61/uWoOtQU9j+JKqfTUruG0t8Yse5omrFb2dCe5Y='; frame-src 'self' blob:; connect-src 'self' https://api.github.com https://*.app.lhr.life https://*.lhr.life; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23134e41'/%3E%3Cpath fill='%23fdf2d3' d='M6 10Q14 10 19 15V32Q14 27 6 27M34 10Q26 10 21 15V32Q26 27 34 27'/%3E%3Ccircle cx='20' cy='8' r='3' fill='%23f28c53'/%3E%3C/svg%3E">
 <title>Ghichep · 中文小说检索</title>
 <style>:root{--green:#164e41;--text:#173f37;--ink:#193e35;--muted:#63736a;--paper:#faf9f4;--line:#e5e6dc;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;--nav:80px;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -92,6 +92,13 @@ footer button:hover{text-decoration:underline}
 dialog{width:min(490px,90vw);border:none;border-radius:18px;background:#fffcf5;padding:30px;color:var(--green)}
 dialog::backdrop{background:#10241c80}
 dialog p{margin-top:15px;color:#43594e;font-size:15px}
+dialog a{color:#185c4e;text-decoration:underline;text-underline-offset:3px}
+#rescue label{display:block;margin:20px 0 5px;font-size:14px;font-weight:600}
+#endpoint{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bbd1c5;background:white}
+.connectActions{display:flex;gap:20px;margin-top:14px;align-items:center}
+#useAddress{padding:8px 16px;border-radius:9px;color:white;background:#185c4e}
+#connectionResult{color:#884727}
+#connectionResult:empty{display:none}
 .close{position:absolute;top:14px;right:15px;width:36px;font:28px/36px sans-serif}
 body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .reading #bar{flex:none}
@@ -316,6 +323,16 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <div id="notice" role="status" hidden><span id="message"></span><button id="again" hidden>重新连接</button></div>
 <iframe id="view" title="Ghichep 功能页" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" referrerpolicy="no-referrer" hidden></iframe>
 </div>
+<dialog id="rescue" aria-labelledby="reconnectTitle">
+<form method="dialog"><button aria-label="关闭连接说明" class="close">×</button></form>
+<h2 id="reconnectTitle">重新连接书库</h2>
+<p id="reason">当前网络无法自动获得最新的书库地址。可以稍后重试，也可以从项目页复制最新的公开地址。</p>
+<p>打开 <a href="https://github.com/Nineoclock-huang/ghichep" target="_blank" rel="noopener noreferrer">Ghichep 项目页 ↗</a>，在简介中找到以 lhr.life 结尾的 Website 链接，复制链接地址并粘贴到下方。网站会先核对服务身份。</p>
+<label for="endpoint">公开服务地址</label>
+<input id="endpoint" type="url" placeholder="https://…app.lhr.life/" autocomplete="off" spellcheck="false">
+<div class="connectActions"><button id="useAddress">连接此地址</button><button id="autoRetry">自动重试</button></div>
+<p role="status" id="connectionResult"></p>
+</dialog>
 <dialog aria-labelledby="details" id="info"><form method="dialog"><button aria-label="关闭说明" class="close">×</button></form><h2 id="details">使用与隐私</h2>
 <p>直接输入关键词查找作品，或用空格组合多个标签。已收录的书目和原站搜索入口会分开显示。收藏只保存在当前浏览器中。</p>
 <p>站内检索由 Ghichep 主机提供。查询、粘贴的内容和所选文件的文本分段经 localhost.run 转发，服务不将提交的正文加入书库或训练集。请勿提交个人信息、私人稿件或其他敏感内容。</p>
@@ -324,7 +341,7 @@ body.reading{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direct
 <noscript>请启用 JavaScript 后再使用 Ghichep。</noscript>
 <script>(()=>{
 'use strict'
-const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='f236e8c44e0180e6095ff7914e8777b7678f40cd4fc5228913f1be352ce206b3', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://ddaf5bc8143622.app.lhr.life/'
+const fingerprint='7c3729630d17c71306b30731689a7c3e4180c9a32f2ca3f31b4fe661104ddaea', revision='f236e8c44e0180e6095ff7914e8777b7678f40cd4fc5228913f1be352ce206b3', prior='4f444f292c347891822739abe792e822902040e3676cb8eb539d7fe41279d860', backup='https://b7e81885ef98ec.app.lhr.life/'
 const directory='https://api.github.com/repos/Nineoclock-huang/ghichep'
 const provider=/^https:\/\/[a-z0-9-]{8,56}\.(?:app\.)?lhr\.life\/$/
 const $=id=>document.getElementById(id), encoder=new TextEncoder(), frame=$('view')
@@ -341,7 +358,7 @@ const inflate=body=>body.pipeThrough(new DecompressionStream('gzip'))
 const options={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'}
 const postBody=body=>({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body})
 const bad=()=>{throw Error('unverified')}
-let route=null, discovering=null, wrapping=null, assets=null, sealed=null, fetching=''
+let route=null, discovering=null, wrapping=null, assets=null, sealed=null, fetching='',directoryBusy=false
 let screen='',currentQuery=null,channel=null,serial=0,stars=load('ghichep-stars',load('ghichep-invited-stars','[]'))
 let onMount=0,queued=false,pendingNotice=0
 const memo=new Map()
@@ -378,7 +395,14 @@ async function timed(url,config,millis,read){
  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),millis)
  try{
   const res=await fetch(url,{...options,...config,signal:ctl.signal})
-  if(!res.ok)bad()
+  if(!res.ok){
+   if(url.startsWith(directory+'?')&&(res.status===403||res.status===429)){
+    directoryBusy=true
+    const until=Number(res.headers.get('X-RateLimit-Reset'))*1000
+    save('ghichep-directory-backoff',String(Math.min(Date.now()+3600000,until>Date.now()?until:Date.now()+45000)))
+   }
+   bad()
+  }
   return await read(res)
  }finally{clearTimeout(timer)}
 }
@@ -387,8 +411,10 @@ function plain(res){
  return res.headers.get('X-Ghichep-Encoding')==='gzip'?new Response(inflate(res.body)):res
 }
 async function locate(){
- const data=await timed(directory+'?ghichep='+Date.now(),{},12500,r=>r.json())
+ if(Number(load('ghichep-directory-backoff'))>Date.now()){directoryBusy=true;bad()}
+ const data=await timed(directory+'?ghichep='+Math.floor(Date.now()/60000),{},13000,r=>r.json())
  if(data.id!==1515451424||data.full_name!=='Nineoclock-huang/ghichep'||data.private!==false||!provider.test(data.homepage))bad()
+ directoryBusy=false
  return data.homepage
 }
 async function keys(){
@@ -413,6 +439,14 @@ async function verify(url){
  if(data.service!=='Ghichep'||data.version!==2||data.origin!==url||data.challenge!==challenge)bad()
  return {url,data,secret,at:Date.now()}
 }
+function useService(choice){
+ route=choice
+ save('ghichep-endpoint-v2',route.url)
+ if([revision,prior].includes(choice.data.asset))save('ghichep-ui-version',choice.data.asset)
+ const s=choice.data.stats
+ setState('ok',Number(s.books).toLocaleString('zh-CN')+' 条书目 · '+s.sources+' 个来源')
+ return choice
+}
 async function discover(){
  if(discovering)return discovering
  setState('busy','正在连接书库')
@@ -424,37 +458,23 @@ async function discover(){
    if(!seen.has(url))seen.set(url,verify(url))
    return seen.get(url)
   }
-  let choice
-  try{
-   const previous=last&&provider.test(last)?last:''
-   if(previous){
-    const known=tryOne(previous)
-    const another=new Promise((resolve,reject)=>{
-     let fired=false
-     function fallback(){if(fired)return;fired=true;locate().then(tryOne).then(resolve,reject)}
-     const timer=setTimeout(fallback,5000)
-     known.then(value=>{clearTimeout(timer);resolve(value)},()=>{clearTimeout(timer);fallback()})
-    })
-    choice=await Promise.any([known,another])
-   }else{
-    const primary=locate().then(tryOne)
-    const alternate=new Promise((resolve,reject)=>{
-     const fallback=()=>tryOne(backup).then(resolve,reject)
-     const timer=setTimeout(fallback,5000)
-     primary.then(value=>{clearTimeout(timer);resolve(value)},()=>{clearTimeout(timer);fallback()})
-    })
-    choice=await Promise.any([primary,alternate])
+  const addresses=[...new Set([last,backup].filter(x=>provider.test(x)))]
+  const known=Promise.any(addresses.map(tryOne))
+  const fallback=new Promise((resolve,reject)=>{
+   let fired=false
+   function begin(){
+    if(fired)return
+    fired=true
+    locate().then(url=>seen.has(url)?verify(url):tryOne(url)).then(resolve,reject)
    }
+   const timer=setTimeout(begin,6500)
+   known.then(value=>{clearTimeout(timer);resolve(value)},()=>{clearTimeout(timer);begin()})
+  })
+  try{
+   return useService(await Promise.any([known,fallback]))
   }catch{
-   const next=await locate()
-   choice=await verify(next)
+   return useService(await Promise.any([...seen.keys()].map(verify)))
   }
-  route=choice
-  save('ghichep-endpoint-v2',route.url)
-  if([revision,prior].includes(choice.data.asset))save('ghichep-ui-version',choice.data.asset)
-  const s=choice.data.stats
-  setState('ok',Number(s.books).toLocaleString('zh-CN')+' 条书目 · '+s.sources+' 个来源')
-  return choice
  })()
  try{return await discovering}
  catch(e){
@@ -548,9 +568,29 @@ function clearFrame(){
  frame.removeAttribute('srcdoc')
 }
 function confirmConnection(){
+ if(!route&&!discovering){
+  $('reason').textContent=directoryBusy?'当前网络的 GitHub 自动查询额度已用完。稍后重试，或直接使用项目页中的公开地址。':'当前网络无法自动获得最新的书库地址。可以稍后重试，也可以从项目页复制最新的公开地址。'
+  $('connectionResult').textContent=''
+  $('rescue').showModal();return
+ }
  if(!screen)return discover().catch(()=>{})
  route=null
  show(screen,true,currentQuery)
+}
+async function retry(manual){
+ const result=$('connectionResult')
+ const url=$('endpoint').value.trim().replace(/\/?$/,'/')
+ if(manual&&!provider.test(url)){result.textContent='请粘贴项目页上的完整 HTTPS 链接。';return}
+ result.textContent='正在核对公开服务…'
+ $('autoRetry').disabled=$('useAddress').disabled=true
+ try{
+  if(manual)useService(await verify(url))
+  else await discover()
+  $('rescue').close()
+  $('endpoint').value=''
+  if(screen)show(screen,true,currentQuery)
+ }catch{result.textContent='仍未连到当前书库，请检查公开地址或稍后再试。'}
+ finally{$('autoRetry').disabled=$('useAddress').disabled=false}
 }
 function errorMessage(e){
  if(e.message==='version')return '界面已更新，请刷新网页后再试。'
@@ -725,6 +765,8 @@ for(const a of document.querySelectorAll('a[href^="#"]')){
 $('about').onclick=()=>$('info').showModal()
 $('connect').onclick=confirmConnection
 $('again').onclick=confirmConnection
+$('useAddress').onclick=()=>retry(true)
+$('autoRetry').onclick=()=>retry(false)
 window.addEventListener('popstate',()=>show(target(),true,null,true))
 window.addEventListener('online',()=>{if(!route)discover().catch(()=>{})})
 window.addEventListener('pageshow',event=>{if(event.persisted){route=null;discover().catch(()=>{})}})
